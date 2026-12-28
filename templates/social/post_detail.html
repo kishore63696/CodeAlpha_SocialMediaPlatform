@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Post by @{{ post.author.username }} — PulseNet{% endblock %}
+{% block content %}
+<a href="{% url 'social:feed' %}" class="btn btn-outline btn-sm" style="margin-bottom:14px;">← Back to Feed</a>
+<article class="card post-card">
+  <div class="post-head">
+    <a href="{% url 'social:profile' post.author.username %}" class="post-author">
+      <div class="avatar" style="background:{{ post.author.profile.accent_color }};">{{ post.author.profile.initials }}</div>
+      <div>
+        <div style="font-weight:700;">{{ post.author.get_full_name|default:post.author.username }}</div>
+        <div class="post-time">@{{ post.author.username }} • {{ post.created_at|date:"M d, Y H:i" }}</div>
+      </div>
+    </a>
+    {% if user.is_authenticated and user != post.author %}
+      <button class="btn {% if is_following %}btn-outline{% else %}btn-primary{% endif %} btn-sm js-follow-btn" data-url="{% url 'social:toggle_follow' post.author.username %}">
+        {% if is_following %}Following{% else %}Follow{% endif %}
+      </button>
+    {% endif %}
+  </div>
+  <p class="post-content" style="font-size:1.06rem;">{{ post.content }}</p>
+  {% if post.image %}
+    <div class="post-image"><img src="{{ post.image.url }}" alt="Post attachment" /></div>
+  {% endif %}
+  <div class="post-actions">
+    <button type="button" class="action-btn js-like-btn {% if post.is_liked %}liked{% endif %}" data-url="{% url 'social:toggle_like' post.id %}">
+      <span class="heart">{% if post.is_liked %}♥{% else %}♡{% endif %}</span>
+      <span class="like-count">{{ post.num_likes }}</span>
+    </button>
+    <span class="action-btn">💬 <span id="comment-count-{{ post.id }}">{{ post.num_comments }}</span></span>
+  </div>
+
+  <div class="comments-box">
+    <h4 style="font-size:0.9rem;">Comments</h4>
+    <div id="comments-{{ post.id }}" style="display:grid;gap:8px;">
+      {% for comment in post.comments.all %}
+        <div class="comment-item">
+          <div class="avatar avatar-sm" style="background:{{ comment.author.profile.accent_color }};">{{ comment.author.profile.initials }}</div>
+          <div class="comment-bubble">
+            <strong>@{{ comment.author.username }}</strong> {{ comment.content }}
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">
+              {{ comment.created_at|timesince }} ago
+              {% if user == comment.author or user == post.author %}
+                • <form action="{% url 'social:comment_delete' comment.id %}" method="post" style="display:inline;">{% csrf_token %}<button type="submit" style="border:none;background:none;color:#e11d48;cursor:pointer;font-size:0.74rem;">Delete</button></form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p style="font-size:0.86rem;color:var(--muted);">No comments yet.</p>
+      {% endfor %}
+    </div>
+    {% if user.is_authenticated %}
+      <form action="{% url 'social:comment_create' post.id %}" method="post" class="comment-form js-comment-form" data-post-id="{{ post.id }}">
+        {% csrf_token %}
+        <input type="text" name="content" class="form-control" style="border-radius:999px;" placeholder="Write a comment..." required />
+        <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

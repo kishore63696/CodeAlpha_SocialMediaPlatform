@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}@{{ profile_user.username }} — PulseNet{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:18px;">
+  <div class="profile-banner" style="background:linear-gradient(125deg, {{ profile.accent_color }}, #0f172a);"></div>
+  <div class="profile-top">
+    <div class="avatar avatar-lg" style="background:{{ profile.accent_color }};">
+      {% if profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}" />
+      {% else %}
+        {{ profile.initials }}
+      {% endif %}
+    </div>
+    {% if user == profile_user %}
+      <a href="{% url 'social:profile_edit' %}" class="btn btn-outline btn-sm">Edit Profile</a>
+    {% elif user.is_authenticated %}
+      <button class="btn {% if is_following %}btn-outline{% else %}btn-primary{% endif %} btn-sm js-follow-btn" data-url="{% url 'social:toggle_follow' profile_user.username %}">
+        {% if is_following %}Following{% else %}Follow{% endif %}
+      </button>
+    {% endif %}
+  </div>
+  <h2 style="font-size:1.35rem;">
+    {{ profile_user.get_full_name|default:profile_user.username }}
+    {% if profile.is_verified %}<span class="verified">✦</span>{% endif %}
+  </h2>
+  <div style="color:var(--muted);font-size:0.9rem;margin-bottom:8px;">@{{ profile_user.username }}</div>
+  {% if profile.bio %}<p style="margin-bottom:8px;">{{ profile.bio }}</p>{% endif %}
+  <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.84rem;color:var(--muted);">
+    {% if profile.location %}<span>📍 {{ profile.location }}</span>{% endif %}
+    {% if profile.website %}<a href="{{ profile.website }}" target="_blank" rel="noopener" style="color:var(--primary);">🔗 {{ profile.website }}</a>{% endif %}
+    <span>Joined {{ profile_user.date_joined|date:"M Y" }}</span>
+  </div>
+  <div class="profile-stats">
+    <div><strong>{{ posts_count }}</strong> <span>Posts</span></div>
+    <div><strong id="followers-count">{{ followers_count }}</strong> <span>Followers</span></div>
+    <div><strong>{{ following_count }}</strong> <span>Following</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <a href="?tab=posts" class="tab {% if active_tab == 'posts' %}active{% endif %}">Posts</a>
+  <a href="?tab=likes" class="tab {% if active_tab == 'likes' %}active{% endif %}">Liked Posts</a>
+</div>
+
+{% for post in posts %}
+  {% include "social/_post_card.html" with post=post %}
+{% empty %}
+  <div class="card" style="text-align:center;padding:36px;color:var(--muted);">Nothing here yet.</div>
+{% endfor %}
+{% endblock %}

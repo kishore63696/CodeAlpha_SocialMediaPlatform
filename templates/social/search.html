@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Search — PulseNet{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:16px;">
+  <form method="get" style="display:flex;gap:10px;">
+    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search users or post content..." />
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+</div>
+
+{% if query %}
+  <h3 style="margin-bottom:10px;">People ({{ users|length }})</h3>
+  {% if users %}
+    <div class="card" style="margin-bottom:18px;">
+      {% for u in users %}
+        <div class="suggested-item">
+          <a href="{% url 'social:profile' u.username %}" style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar avatar-sm" style="background:{{ u.profile.accent_color }};">{{ u.profile.initials }}</div>
+            <div>
+              <strong>{{ u.get_full_name|default:u.username }}</strong>
+              <div style="font-size:0.8rem;color:var(--muted);">@{{ u.username }} • {{ u.profile.bio|truncatechars:60 }}</div>
+            </div>
+          </a>
+          <span style="font-size:0.8rem;color:var(--muted);">{{ u.followers_count }} followers</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="margin-bottom:18px;color:var(--muted);">No users found for "{{ query }}".</div>
+  {% endif %}
+
+  <h3 style="margin-bottom:10px;">Posts ({{ posts|length }})</h3>
+  {% for post in posts %}
+    {% include "social/_post_card.html" with post=post %}
+  {% empty %}
+    <div class="card" style="color:var(--muted);">No posts matched "{{ query }}".</div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

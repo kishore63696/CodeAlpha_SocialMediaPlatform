@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}PulseNet — Social Media Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{% url 'social:feed' %}" class="logo"><span class="logo-dot">P</span><span>PulseNet</span></a>
+      <form action="{% url 'social:search' %}" method="get" class="search-bar">
+        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search people, posts, #hashtags..." />
+      </form>
+      <div class="top-actions">
+        {% if user.is_authenticated %}
+          <a href="{% url 'social:notifications' %}" class="nav-pill">
+            Alerts{% if unread_notifications %}<span class="notif-badge">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          <a href="{% url 'social:profile' user.username %}" class="nav-pill">@{{ user.username }}</a>
+          <form action="{% url 'social:logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'social:login' %}" class="nav-pill">Sign in</a>
+          <a href="{% url 'social:register' %}" class="btn btn-primary btn-sm">Join PulseNet</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% block body %}
+  <div class="layout">
+    <aside class="left-col">
+      <div class="card sidebar-nav">
+        <a href="{% url 'social:feed' %}" class="sidebar-link {% if request.resolver_match.url_name == 'feed' %}active{% endif %}">⌂ Home Feed</a>
+        <a href="{% url 'social:feed' %}?tab=explore" class="sidebar-link">◎ Explore</a>
+        <a href="{% url 'social:search' %}" class="sidebar-link {% if request.resolver_match.url_name == 'search' %}active{% endif %}">⌕ Search</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'social:notifications' %}" class="sidebar-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+            ♢ Notifications {% if unread_notifications %}<span class="notif-badge">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          <a href="{% url 'social:profile' user.username %}" class="sidebar-link">☺ My Profile</a>
+          <a href="{% url 'social:profile_edit' %}" class="sidebar-link">⚙ Edit Profile</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <aside class="right-col">
+      <div class="card" style="position:sticky;top:88px;">
+        <h3 style="font-size:1rem;margin-bottom:10px;">Who to Follow</h3>
+        {% for su in suggested_users %}
+          <div class="suggested-item">
+            <a href="{% url 'social:profile' su.username %}" style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div class="avatar avatar-sm" style="background:{{ su.profile.accent_color }};">{{ su.profile.initials }}</div>
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.86rem;">{{ su.get_full_name|default:su.username }}</div>
+                <div style="font-size:0.78rem;color:var(--muted);">@{{ su.username }} • {{ su.followers_count }} followers</div>
+              </div>
+            </a>
+            {% if user.is_authenticated and user != su %}
+              <button class="btn btn-primary btn-sm js-follow-btn" data-url="{% url 'social:toggle_follow' su.username %}">Follow</button>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p style="font-size:0.85rem;color:var(--muted);">You're following everyone!</p>
+        {% endfor %}
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:0.78rem;color:var(--muted);">
+          CodeAlpha Task 2 • Django + SQLite • API: <code>/api/posts/</code>
+        </div>
+      </div>
+    </aside>
+  </div>
+  {% endblock %}
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

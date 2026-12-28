@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign In — PulseNet{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="card" style="padding:30px;">
+    <h1 style="font-size:1.6rem;margin-bottom:4px;">Sign in to PulseNet</h1>
+    <p style="color:var(--muted);margin-bottom:18px;">Connect, share, and explore updates.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}" />
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="form-group"><label>{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+    <p style="text-align:center;margin-top:14px;font-size:0.88rem;color:var(--muted);">
+      No account? <a href="{% url 'social:register' %}" style="color:var(--primary);font-weight:600;">Register</a>
+    </p>
+    <div style="margin-top:14px;padding:10px;border-radius:10px;background:#f8fafc;font-size:0.82rem;color:var(--muted);">
+      Demo accounts: <code>maya</code> / <code>demo1234</code>, <code>alex</code> / <code>demo1234</code>, <code>admin</code> / <code>admin123</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

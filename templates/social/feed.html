@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="tabs">
+  {% if user.is_authenticated %}
+    <a href="{% url 'social:feed' %}?tab=following" class="tab {% if active_tab == 'following' %}active{% endif %}">Following</a>
+  {% endif %}
+  <a href="{% url 'social:feed' %}?tab=explore" class="tab {% if active_tab == 'explore' %}active{% endif %}">Explore</a>
+</div>
+
+{% if user.is_authenticated %}
+<div class="card" style="margin-bottom:18px;">
+  <form action="{% url 'social:post_create' %}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <div class="avatar" style="background:{{ user.profile.accent_color }};">{{ user.profile.initials }}</div>
+      <div style="flex:1;">
+        {{ form.content }}
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+          <label style="font-size:0.84rem;color:var(--muted);cursor:pointer;">
+            📎 Attach Image: {{ form.image }}
+          </label>
+          <button type="submit" class="btn btn-primary">Publish Post</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+  <div>
+    <h3 style="margin-bottom:2px;">Join the conversation on PulseNet</h3>
+    <p style="font-size:0.88rem;color:var(--muted);">Share posts, like updates, comment, and connect with builders.</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{% url 'social:login' %}" class="btn btn-outline btn-sm">Sign in</a>
+    <a href="{% url 'social:register' %}" class="btn btn-primary btn-sm">Create account</a>
+  </div>
+</div>
+{% endif %}
+
+{% for post in posts %}
+  {% include "social/_post_card.html" with post=post %}
+{% empty %}
+  <div class="card" style="text-align:center;padding:42px;">
+    <h3>No posts yet</h3>
+    <p style="color:var(--muted);margin-top:6px;">Follow someone or check out the Explore tab.</p>
+  </div>
+{% endfor %}
+{% endblock %}
