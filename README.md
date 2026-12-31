@@ -1,5 +1,12 @@
 # PulseNet — CodeAlpha Task 2: Social Media Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Site-6366f1?style=for-the-badge)](https://kishore63696.github.io/CodeAlpha_SocialMediaPlatform/)
+
+### 🌐 Live Demo (Click to Visit)
+**https://kishore63696.github.io/CodeAlpha_SocialMediaPlatform/**
+
+> *Note: The Live Demo above is hosted via **GitHub Pages** (`docs/`) as an interactive frontend demo (using `localStorage` so anyone can test creating posts, image uploads, likes, comments, profiles, search, and the follow system instantly). The **full Python/Django + SQLite backend** source code is in the root of this repository.*
+
 A mini full-stack social media web application built for the **CodeAlpha Full Stack Development Internship (Task 2)** using **Django (Python)**, **SQLite**, **HTML5**, **CSS3**, and **JavaScript**.
 
 ## Features
